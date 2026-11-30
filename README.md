@@ -4,7 +4,7 @@ A small, responsive, single-file browser prototype inspired by the iOS 7 home sc
 
 ## Run it
 
-Open `index.html` in a modern web browser. No build tools or dependencies are required. On a phone, open the deployed page in the browser and use the slide-to-unlock screen.
+[Open the demo](index.html) in a modern web browser. No build tools or dependencies are required. On a phone, open the deployed page in the browser and use the slide-to-unlock screen.
 
 ## Included interactions
 
