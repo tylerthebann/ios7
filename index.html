@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101622">
+  <title>iOS 7 — Browser Demo</title>
+  <style>
+    :root { color-scheme: light; font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: radial-gradient(ellipse at 50% 35%, #33445b, #101622 72%); color: white; }
+    button { font: inherit; }
+    .device { width: min(390px, 100vw); height: min(844px, 100dvh); min-height: 560px; position: relative; overflow: hidden; background: #5da6c8; box-shadow: 0 25px 90px #0009; border: 8px solid #111; border-radius: 48px; }
+    @media (max-width: 430px) { .device { width: 100vw; height: 100dvh; min-height: 0; border: 0; border-radius: 0; } }
+    .wallpaper { position: absolute; inset: 0; background: linear-gradient(155deg, transparent 0 43%, #d7edf0 43.2% 46%, transparent 46.2%), radial-gradient(ellipse at 17% 69%, #ffd781 0 8%, transparent 8.5%), radial-gradient(ellipse at 78% 56%, #f5b0a5 0 12%, transparent 12.5%), linear-gradient(145deg,#58b7d3 5%,#abd9d9 42%,#e9b5b0 60%,#445d91 100%); }
+    .status { height: 26px; padding: 5px 17px 0; display: flex; justify-content: space-between; align-items: flex-start; font-size: 12px; font-weight: 600; position: relative; z-index: 3; text-shadow: 0 1px 3px #0008; }
+    .status-right { display: flex; gap: 5px; align-items: center; }
+    .battery { width: 19px; height: 9px; border: 1px solid white; border-radius: 2px; padding: 1px; position: relative; }
+    .battery:before { content:""; display:block; height:100%; width:75%; background:white; border-radius:1px; }
+    .battery:after { content:""; position:absolute; width:2px; height:4px; background:white; right:-3px; top:2px; }
+    .home-screen { position:absolute; inset:26px 0 0; display:flex; flex-direction:column; z-index:1; }
+    .grid { padding: 27px 19px 0; display:grid; grid-template-columns:repeat(4,1fr); gap:27px 10px; }
+    .app { border:0; color:white; background:none; display:flex; flex-direction:column; align-items:center; gap:6px; cursor:pointer; padding:0; text-shadow:0 1px 3px #333b; font-size:12px; }
+    .icon { width:58px; height:58px; border-radius:14px; display:grid; place-items:center; font-size:30px; box-shadow:inset 0 1px 1px #fff8, 0 2px 6px #0004; position:relative; overflow:hidden; }
+    .icon:after { content:""; position:absolute; inset:0 0 52%; background:linear-gradient(#fff5,transparent); pointer-events:none; }
+    .phone { background:linear-gradient(#79d94d,#20a83d); } .messages { background:linear-gradient(#83e460,#29ae46); }
+    .safari { background:linear-gradient(#69d6fc,#0878cf); } .photos { background:linear-gradient(135deg,#fff,#e7e7e7); color:#f36d75; }
+    .calendar { background:linear-gradient(#fff 0 27%,#f4f4f4 27%); color:#e33c42; font-size:12px; text-shadow:none; }
+    .calendar b { position:absolute; top:22px; font-size:27px; color:#222; }
+    .camera { background:linear-gradient(#555,#111); } .notes { background:linear-gradient(#fff 0 22%,#fff5b0 22% 25%,#fff); color:#e2b52c; }
+    .settings { background:linear-gradient(#aaa,#626a73); } .music { background:linear-gradient(#fa6572,#d91d52); }
+    .dock { margin-top:auto; padding:13px 15px 26px; display:grid; grid-template-columns:repeat(4,1fr); background:#ffffff40; backdrop-filter:blur(16px); }
+    .dock .app { font-size:0; }
+    .dock .icon { width:57px; height:57px; }
+    .page-dots { text-align:center; font-size:10px; letter-spacing:4px; padding:15px 0 7px; text-shadow:0 1px 3px #333; }
+    .home-button { position:absolute; z-index:10; bottom:7px; left:50%; transform:translateX(-50%); width:43px; height:7px; border-radius:8px; border:0; background:#ffffffc9; cursor:pointer; }
+    .app-view { position:absolute; z-index:5; inset:26px 0 0; display:none; flex-direction:column; background:#f4f4f6; color:#222; }
+    .app-view.open { display:flex; animation:appear .18s ease-out; }
+    @keyframes appear { from { opacity:.5; transform:scale(.97) } to { opacity:1; transform:scale(1) } }
+    .app-header { background:#f8f8f8ed; border-bottom:1px solid #c9c9ce; min-height:48px; display:flex; align-items:center; justify-content:center; font-size:18px; font-weight:500; position:relative; }
+    .back { position:absolute; left:14px; border:0; color:#1686d9; background:none; cursor:pointer; font-size:15px; }
+    .app-content { padding:18px; overflow:auto; flex:1; }
+    .card { background:white; border:1px solid #ddd; border-radius:7px; padding:14px; margin-bottom:13px; }
+    .muted { color:#888; font-size:13px; }
+    .row { padding:13px 2px; border-bottom:1px solid #ddd; display:flex; justify-content:space-between; align-items:center; }
+    .blue { color:#1686d9; }
+    .action { background:#1686d9; color:white; border:0; border-radius:7px; padding:10px 15px; cursor:pointer; }
+    textarea.note { width:100%; min-height:300px; border:0; resize:vertical; outline:none; background:#fffbd5; padding:14px; font:16px/1.7 "Helvetica Neue",sans-serif; }
+    .message { background:#39c95a; color:white; padding:10px 13px; border-radius:17px 17px 3px 17px; width:max-content; max-width:85%; margin:8px 0 8px auto; }
+    .message.in { background:#e5e5ea; color:#222; margin:8px auto 8px 0; border-radius:17px 17px 17px 3px; }
+    .input-row { display:flex; gap:8px; margin-top:auto; padding:10px; background:#f7f7f7; }
+    .input-row input { flex:1; border-radius:20px; border:1px solid #bbb; padding:9px 13px; }
+    .lock { position:absolute; z-index:8; inset:0; display:flex; flex-direction:column; align-items:center; padding-top:100px; text-shadow:0 1px 5px #0008; background:linear-gradient(#0001,#0002); transition:transform .35s ease; }
+    .lock.hidden { transform:translateY(-110%); pointer-events:none; }
+    .lock-time { font-size:76px; font-weight:200; letter-spacing:-4px; }
+    .lock-date { font-size:20px; font-weight:300; margin-top:1px; }
+    .unlock { position:absolute; bottom:63px; font-size:14px; color:#fff; animation:pulse 1.5s infinite; }
+    @keyframes pulse { 50% { opacity:.55 } }
+    .lock-hint { position:absolute; bottom:35px; font-size:11px; opacity:.8; }
+    .toast { position:absolute; z-index:20; top:38px; left:12%; width:76%; background:#ffffffed; color:#222; padding:12px; border-radius:12px; box-shadow:0 3px 15px #0003; font-size:13px; display:none; }
+    .toast.show { display:block; animation:appear .2s; }
+    .photo-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:3px; }
+    .photo-grid div { aspect-ratio:1; background:linear-gradient(140deg,#fbd0ac,#62bccc,#475788); }
+    .photo-grid div:nth-child(2n) { background:linear-gradient(45deg,#f68e83,#ffe1a3,#63a6b0); }
+  </style>
+</head>
+<body>
+  <main class="device" aria-label="iOS 7 browser demo">
+    <div class="wallpaper"></div>
+    <div class="status"><span id="status-time">9:41</span><span class="status-right"><span>▮▮▮</span><span>◉</span><span>100%</span><i class="battery"></i></span></div>
+    <section class="home-screen">
+      <div class="grid">
+        <button class="app" data-app="Messages"><span class="icon messages">●</span><span>Messages</span></button>
+        <button class="app" data-app="Calendar"><span class="icon calendar">MON<b id="calendar-day">30</b></span><span>Calendar</span></button>
+        <button class="app" data-app="Photos"><span class="icon photos">🌼</span><span>Photos</span></button>
+        <button class="app" data-app="Camera"><span class="icon camera">📷</span><span>Camera</span></button>
+        <button class="app" data-app="Weather"><span class="icon" style="background:linear-gradient(#42bdf2,#1e83d6)">☀️</span><span>Weather</span></button>
+        <button class="app" data-app="Clock"><span class="icon" style="background:linear-gradient(#555,#222)">◷</span><span>Clock</span></button>
+        <button class="app" data-app="Notes"><span class="icon notes">☰</span><span>Notes</span></button>
+        <button class="app" data-app="Settings"><span class="icon settings">⚙️</span><span>Settings</span></button>
+      </div>
+      <div class="page-dots">● ○ ○</div>
+      <div class="dock">
+        <button class="app" data-app="Phone"><span class="icon phone">☎</span><span>Phone</span></button>
+        <button class="app" data-app="Mail"><span class="icon" style="background:linear-gradient(#7bd8ff,#168bd8)">✉</span><span>Mail</span></button>
+        <button class="app" data-app="Safari"><span class="icon safari">🧭</span><span>Safari</span></button>
+        <button class="app" data-app="Music"><span class="icon music">♫</span><span>Music</span></button>
+      </div>
+    </section>
+    <section class="app-view" id="app-view"><header class="app-header"><button class="back" id="back">‹ Home</button><span id="app-title"></span></header><div class="app-content" id="app-content"></div></section>
+    <div class="toast" id="toast"></div>
+    <div class="lock" id="lock"><div class="lock-time" id="lock-time">9:41</div><div class="lock-date" id="lock-date">Monday, November 30</div><div class="unlock">⌄ &nbsp; slide to unlock</div><div class="lock-hint">Press the home bar or tap to unlock</div></div>
+    <button class="home-button" id="home" aria-label="Home"></button>
+  </main>
+<script>
+  const $ = (s) => document.querySelector(s);
+  const now = new Date();
+  const timeText = () => new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});
+  function updateClock(){ const t=timeText(); $('#status-time').textContent=t; $('#lock-time').textContent=t; $('#lock-date').textContent=new Date().toLocaleDateString([], {weekday:'long',month:'long',day:'numeric'}); $('#calendar-day').textContent=new Date().getDate(); }
+  updateClock(); setInterval(updateClock,15000);
+  const lock=$('#lock');
+  function unlock(){lock.classList.add('hidden');}
+  lock.addEventListener('click',unlock);
+  let touchY=0;
+  lock.addEventListener('touchstart',e=>touchY=e.touches[0].clientY,{passive:true});
+  lock.addEventListener('touchend',e=>{if(touchY-e.changedTouches[0].clientY>30)unlock();},{passive:true});
+  const view=$('#app-view'), title=$('#app-title'), content=$('#app-content');
+  const templates={
+    Phone:()=>`<div class="card" style="text-align:center;padding:35px"><div style="font-size:38px">☎</div><p class="muted">Favorites</p><p>No favorites yet</p></div><div class="card">Keypad &nbsp; &nbsp; Contacts &nbsp; &nbsp; Recents</div>`,
+    Messages:()=>`<div class="message in">Hey! Welcome to your iPhone demo.</div><div class="message">This is pretty cool!</div><div class="message in">Tap the home bar to go back.</div><div class="input-row"><input id="msg-input" placeholder="Text Message"><button class="action" id="send-msg">Send</button></div>`,
+    Safari:()=>`<div style="display:flex;gap:7px"><input id="url-input" value="https://example.com" style="flex:1;padding:10px;border:1px solid #bbb;border-radius:8px"><button class="action" id="go">Go</button></div><div class="card" style="margin-top:20px;text-align:center;padding:35px"><div style="font-size:40px">🧭</div><h2>Safari</h2><p class="muted">A browser-style preview</p><p id="web-message">Search or enter a website name</p></div>`,
+    Photos:()=>`<h3>Camera Roll</h3><div class="photo-grid">${Array.from({length:12},()=>'<div></div>').join('')}</div>`,
+    Camera:()=>`<div style="height:80%;background:#222;border-radius:8px;display:grid;place-items:center;color:#fff;text-align:center"><div><div style="font-size:56px">📷</div><p>Camera preview</p><button id="snap" class="action">Take Photo</button></div></div>`,
+    Calendar:()=>`<div class="card" style="text-align:center"><div class="muted">${new Date().toLocaleDateString([], {weekday:'long',month:'long'})}</div><div style="font-size:64px;color:#e33">${new Date().getDate()}</div></div><div class="row">Today <span class="blue">＋</span></div><p class="muted">No events scheduled</p>`,
+    Notes:()=>`<textarea class="note" placeholder="Write a note…" id="note" ></textarea><p class="muted">Saved on this device</p>`,
+    Settings:()=>`<div class="card"><div class="row">Airplane Mode <input type="checkbox"></div><div class="row">Wi-Fi <span class="blue">Connected ›</span></div><div class="row">Bluetooth <span class="blue">On ›</span></div><div class="row">Wallpaper <span>›</span></div><div class="row">Sounds <span>›</span></div><div class="row">General <span>›</span></div></div><p class="muted">iOS 7 browser demo</p>`,
+    Weather:()=>`<div style="text-align:center;padding:45px 0;background:linear-gradient(#5bc5ee,#2979bd);color:white;border-radius:10px"><div style="font-size:62px">☀️</div><div style="font-size:54px;font-weight:200">72°</div><div>Cupertino</div><p>Mostly Sunny</p></div><div class="card">Today <span style="float:right">☀️ &nbsp; 72° / 58°</span></div>`,
+    Clock:()=>`<div style="text-align:center;padding:30px"><div style="font-size:64px;font-weight:200" id="clock-face">${timeText()}</div><p>World Clock &nbsp; Alarm &nbsp; Stopwatch &nbsp; Timer</p><div class="card">Cupertino <span style="float:right">${timeText()}</span></div></div>`,
+    Mail:()=>`<div class="card"><h3>Inbox</h3><div class="row">Welcome <span class="muted">A friendly demo awaits</span></div><div class="row">Your iPhone <span class="muted">Make yourself at home</span></div></div>`,
+    Music:()=>`<div style="text-align:center;padding:35px"><div style="width:220px;height:220px;margin:auto;background:linear-gradient(135deg,#fa6572,#d91d52);border-radius:8px;display:grid;place-items:center;font-size:70px;color:white">♫</div><h3>iPhone Mix</h3><p class="muted">Demo track</p><button id="play" class="action">▶ &nbsp; Play</button></div>`
+  };
+  function notify(text){const t=$('#toast');t.textContent=text;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2100)}
+  function openApp(name){unlock(); title.textContent=name; content.innerHTML=(templates[name]||(()=>'<div class="card">Coming soon</div>'))(); view.classList.add('open');
+    $('#send-msg')?.addEventListener('click',()=>{const input=$('#msg-input');if(input.value.trim()){content.insertAdjacentHTML('beforeend',`<div class="message">${input.value.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}</div>`);input.value='';content.scrollTop=content.scrollHeight;}});
+    $('#go')?.addEventListener('click',()=>{$('#web-message').textContent='Preview unavailable offline: '+$('#url-input').value;});
+    $('#snap')?.addEventListener('click',()=>notify('📸 Photo saved to Camera Roll'));
+    $('#play')?.addEventListener('click',e=>{e.currentTarget.textContent=e.currentTarget.textContent.includes('Play')?'❚❚  Pause':'▶  Play';});
+  }
+  document.querySelectorAll('[data-app]').forEach(b=>b.addEventListener('click',()=>openApp(b.dataset.app)));
+  function goHome(){view.classList.remove('open');}
+  $('#home').addEventListener('click',()=>{if(!lock.classList.contains('hidden'))unlock();else goHome();});
+  $('#back').addEventListener('click',goHome);
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'||e.key==='Home')goHome();});
+</script>
+</body>
+</html>
